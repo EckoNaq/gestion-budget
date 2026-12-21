@@ -2657,7 +2657,7 @@ const COLUMN_ALIASES = {
   dateVal:  ["dateval", "date de valeur", "date valeur"],
   label:    ["label", "libelle", "libelle operation", "libelle simplifie", "nature de l operation", "description"],
   bankCat:  ["category", "categorie", "categorie operation"],
-  merchant: ["supplierfound", "supplier", "fournisseur", "vendeur", "commercant", "beneficiaire"],
+  merchant: ["supplierfound", "libelle suggere", "supplier", "fournisseur", "vendeur", "commercant", "beneficiaire"],
   bankParent: ["categoryparent", "categorie parente", "categorie parent"],
   amount:   ["amount", "montant", "montant eur", "montant operation"],
   debit:    ["debit", "montant debit"],
@@ -2679,6 +2679,18 @@ function parseStatement(text) {
   const rows = parseCSV(text);
   if (!rows.length) return { rows: [], error: "Fichier vide." };
   const cols = mapHeader(rows[0]);
+  /* The French-labelled export (Dec. 2026) has no "Montant": the amount sits under a
+     column titled "Solde", next to a second "Solde" that is the account balance.
+     Among the "solde" columns, the amount is the one that carries the debits. */
+  if (cols.amount == null && cols.debit == null) {
+    const soldes = rows[0].map((h, i) => normalize(h) === "solde" ? i : -1).filter(i => i >= 0);
+    let best = -1, bestNeg = 0;
+    for (const i of soldes) {
+      const neg = rows.slice(1).filter(r => { const v = parseAmount(r[i]); return v != null && v < 0; }).length;
+      if (neg > bestNeg) { best = i; bestNeg = neg; }
+    }
+    if (best >= 0) cols.amount = best;
+  }
   if (cols.date == null || cols.label == null || (cols.amount == null && cols.debit == null))
     return { rows: [], error: "Colonnes introuvables. Il faut au minimum une date, un libellé et un montant." };
   const out = [];

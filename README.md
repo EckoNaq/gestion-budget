@@ -15,6 +15,14 @@ Ouvrir `index.html` dans un navigateur — aucune installation ni dépendance n�
 
 ## Journal des modifications
 
+### 2026-12-21 — l’import BoursoBank à entêtes françaises
+
+Correction : le relevé exporté le 21 décembre était refusé (« Colonnes introuvables »). BoursoBank sert désormais un entête en toutes lettres — `Date Opération;Date Valeur;Libellé;Libellé Suggéré;Catégorie;Catégorie Parente;Solde;…;Solde;Pointage` — au lieu de `dateOp;dateVal;label;…;amount`. Il n’y a plus de colonne « Montant » : le montant est sous un premier « Solde », le second étant le solde du compte.
+
+- **Le montant est retrouvé parmi les colonnes « Solde »** quand aucune colonne de montant n’est nommée : c’est celle qui porte les débits. Le solde du compte, lui, n’est jamais négatif dans un relevé ordinaire.
+- **« Libellé Suggéré » est lu comme le commerçant**, à la place de l’ancien `supplierFound`.
+- L’ancien entête reste lu comme avant. Vérifié sur le fichier du 21 décembre : 106 opérations sur 106, montants à espace (« -1 030,00 ») compris.
+
 ### 2026-10-11 — un revenu compté deux fois
 
 Correction : un mois affichait le double de ses revenus dès que le salaire, déjà saisi dans **Réglages › Revenus**, arrivait aussi par un import. Les deux sources s’additionnent depuis le premier jour — `monthStats` fait la somme de `manualIncome` et des opérations classées en revenu — en supposant qu’elles ne disent jamais la même chose : Réglages affirmait même que « les revenus ne figurent pas dans le relevé importé ». C’était vrai de la reprise d’historique, pas d’un relevé bancaire, où le virement de l’employeur se classe tout seul en Salaire. L’épargne du mois, son taux et le cumul depuis janvier s’en trouvaient gonflés d’un salaire entier, sans un mot.
