@@ -3774,6 +3774,7 @@ const refundsOf = p => (REFUNDED.get(p) || []).flatMap(partsOf).filter(t => buyO
 /* Ce qu'un achat te coûte, ses remboursements déduits ; dans son poste, seulement ceux qui y comptent aussi. */
 const ownCost = (p, sees = () => true) => -p.amount - refundsOf(p).filter(sees).reduce((a, t) => a + t.amount, 0);
 const postCost = p => ownCost(p, t => catGroup(t.cat).id === catGroup(p.cat).id);
+const catCost = p => ownCost(p, t => t.cat === p.cat);   // dans sa sous-catégorie, comme `merchantsOf`
 /* Le jour où une opération compte : le seul endroit qui en décide. Tout total passe par lui, sur `counted()` ; un relevé et une ligne gardent la vraie date, et `DB.tx`. */
 const countDate = t => (t.amount > 0 ? buyOf(t) || t : t).date;
 
@@ -4164,8 +4165,10 @@ const spentSum = ops => ops.reduce((s, t) => s - t.amount, 0);
 const flexOps = ops => ops.filter(t => isExpense(t) && !isFixedOp(t));
 /* rawName regroupe, txName s'affiche : le second ne garde ni carte, ni référence, ni nom répété. */
 const rawName = t => t.merchantRaw || merchantFromLabel(t.label) || "—";
-/* Un nombre ou une catégorie (« Vie quotidienne ») glissés par la banque dans la colonne du commerçant ne sont pas un nom : le libellé le dit. Seul l'affichage change, les clés déjà enregistrées les gardent. */
-const bankName = t => (/^[-+\d\s.,]+$/.test(t.merchantRaw || "") || BANK_PARENTS.has(normalize(t.merchantRaw)) ? "" : t.merchantRaw);
+/* Un nombre ou un intitulé de banque (« Vie quotidienne ») glissés dans la colonne du commerçant ne sont pas un nom : le libellé le dit. Seul l'affichage change, les clés déjà enregistrées les gardent.
+   Un intitulé d'un seul mot (« Santé ») reste : rien ne le distingue d'un nom tapé à la main. */
+const bankHead = s => s.includes(" ") && BANK_PARENTS.has(s);
+const bankName = t => (/^[-+\d\s.,]+$/.test(t.merchantRaw || "") || bankHead(normalize(t.merchantRaw)) ? "" : t.merchantRaw);
 const txName = t => bankName(t) || merchantFromLabel(searchName(t.label)) || rawName(t);
 const neutralBand = () => (DB.settings.band || 5) / 100;
 /* Comme à l'écran, à l'euro : un écart qui s'écrirait 0 € n'est pas un dépassement (D101). */
@@ -4231,7 +4234,7 @@ function monthCauses(key) {
   const s = monthStats(key), h = budgetHabit(key), base = h.expense, now = monthKey(todayISO()), running = key === now, shut = monthClosed(key);
   if (!(base > 0) || key > now) return null;
   /* Au demi-centime : une somme de montants n'est pas exacte. */
-  const least = (a, b) => a > b - 0.005, days = daysInMonth(key), day = running ? dayOf(todayISO()) : days, good = shut && least(base * (1 - neutralBand()), s.expense);
+  const least = (a, b) => a > b - 0.005, days = daysInMonth(key), day = running ? dayOf(todayISO()) : days, good = shut && least(base * (1 - neutralBand()), s.expense + s.todoAmount);   // bon, même si tout ce qui reste à classer est une dépense
   /* À la même date si le mois court ; une charge fixe compte entière, comme dans `usualAt`. */
   const before = h.keys.map(k => monthStats(k).ops.filter(isExpense)).map(l => [...l.filter(isFixedOp), ...untilToday(key, flexOps(l))]), ago = [11, 12, 13].map(n => monthStats(addMonth(key, -n)));
   const up = [], down = [], yearly = [], income = [], buys = l => l.filter(t => t.amount < 0);
@@ -4239,7 +4242,7 @@ function monthCauses(key) {
     if (catKind(id) !== KIND_EXPENSE || id === "c_unknown") return;
     const own = s.ops.filter(t => isExpense(t) && t.cat === id), v = spentSum(own), past = before.map(l => l.filter(t => t.cat === id)).sort((a, b) => spentSum(a) - spentSum(b)), kept = past.length > 3 ? past.slice(0, -1) : past;
     const mean = pick => kept.reduce((a, l) => a + pick(l), 0) / kept.length, ref = Math.max(0, mean(spentSum));
-    const row = { id, name, v, ref, gap: shown(v) - shown(ref), n: buys(own).length, usual: Math.round(mean(l => buys(l).length)), ops: buys(own).sort((a, b) => ownCost(b) - ownCost(a)) };
+    const row = { id, name, v, ref, gap: shown(v) - shown(ref), n: buys(own).length, usual: Math.round(mean(l => buys(l).length)), ops: buys(own).sort((a, b) => catCost(b) - catCost(a)) };
     /* Une baisse est un effort : la part ajustable doit baisser autant, sans l'aide d'un remboursement venu d'une autre catégorie, et encore une fois ajouté ce qui reste à classer. */
     const flex = spentSum(flexOps(own).filter(t => (buyOf(t) || t).cat === id)), falls = (x, usual) => least(usual - x - s.todoAmount, base * CARD);
     if (least(v - ref, base * CARD)) {
@@ -5991,7 +5994,7 @@ const evName = t => evMoved(t) || (logoOf(t) || {}).n || (n => (n === n.toUpperC
 /* Les enseignes d'une carte, de la plus grosse à la plus petite, `n` au plus. `t` : l'achat qu'elle nomme, en premier ; sans logo, l'icône tient sa place : jamais le logo d'une autre à côté de son nom. Quatre images, c'est la carte de l'ordinateur, la seule qui écrive ce nom. */
 function evPile(ops, t, name, n) {
   const by = new Map();
-  ops.forEach(op => { const e = logoOf(op); if (e) by.set(e, { op, v: (by.get(e) || { v: 0 }).v + ownCost(op) }); });
+  ops.forEach(op => { const e = logoOf(op); if (e) by.set(e, { op, v: (by.get(e) || { v: 0 }).v + catCost(op) }); });
   const all = [...by.values()].sort((a, b) => b.v - a.v).map(x => loMark(x.op)), first = t && evTile(t, name), l = (first ? [first, ...all.filter(x => x !== first)] : all).slice(0, n);
   return l.length > 1 ? '<span class="pile">' + l.join("") + "</span>" : l[0] || evTile(null, name);
 }
@@ -5999,8 +6002,8 @@ function evPile(ops, t, name, n) {
    `line` : le plus gros achat s'il fait au moins un tiers de la hausse, sinon le nombre d'achats ; `tail`, son montant, ne se coupe pas. */
 function evFacts(key, m) {
   return m.cards.map(x => {
-    const top = x.id && x.gap > 0 && !x.yearly && x.ops[0], shop = top && x.n === 1 && !OPAQUE_MERCHANTS.has(normalize(evName(top))) && logoOf(top), named = top && ownCost(top) >= x.gap / 3;
-    const title = shop ? shop.n : x.name, v = pcEur(x.v), ref = x.yearly || shop ? "" : evRef(x), line = !x.id ? "" : x.yearly ? "une fois par an" : shop ? x.name : named ? evName(top) : evCount(x), tail = named && x.n > 1 ? pcEur(ownCost(top)) : "";
+    const top = x.id && x.gap > 0 && !x.yearly && x.ops[0], shop = top && x.n === 1 && !OPAQUE_MERCHANTS.has(normalize(evName(top))) && logoOf(top), named = top && catCost(top) >= x.gap / 3;
+    const title = shop ? shop.n : x.name, v = pcEur(x.v), ref = x.yearly || shop ? "" : evRef(x), line = !x.id ? "" : x.yearly ? "une fois par an" : shop ? x.name : named ? evName(top) : evCount(x), tail = named && x.n > 1 ? pcEur(catCost(top)) : "";
     return { cls: x.cls, title, v, ref, line, tail, img: n => evPile(x.ops, named && !evMoved(top) && (n > 3 || logoOf(top)) && top, x.id ? bmIcon(x.id) : "income", n), open: x.id ? evPost(key, x) : evOpen(key, "inc"),
       say: [title, { bon: "bonne nouvelle", mal: "alerte" }[x.cls], v + (ref && " " + ref), line + (tail && " " + tail)].filter(Boolean).join(", ") };
   });
@@ -6671,7 +6674,7 @@ function drPost(key, id, ev) {
   const kept = capTone(key, p.v, cap);
   DR_TONE = cause ? evTone(cause) : { neg: "mal", pos: "bon" }[kept] || "";
   return "<header>" + (drBack() || icon(bmIcon(id), 30)) + "<div><h2>" + esc(bmName(id)) + "</h2><p>" + esc((group ? one ? subs[0].nom + " · " : "" : (catGroup(id) || { name: "" }).name + " · ") + pcCap(monthLabel(key))) + "</p></div>" + drClose + "</header>" +
-    '<div class="dm"><b>' + pcEur(p.v) + "</b>" + (cap || ref != null ? '<div class="rf">' + (cap ? line("Plafond", cap, capText({ v: p.v, cap }), kept, true) : "") + (cause && cause.yearly ? "<span>Habitude</span><span>une fois par an</span><b></b>" : ref != null ? line(key === monthKey(todayISO()) ? "Habitude au " + dayOf(todayISO()) : "Habitude", ref, gapUsual(p.v, ref)) : "") + "</div>" : "") + "</div>" +
+    '<div class="dm"><b>' + pcEur(p.v) + "</b>" + (cap || ref != null ? '<div class="rf">' + (cap ? line("Plafond", cap, capText({ v: p.v, cap }), kept, true) : "") + (cause && cause.yearly ? "<span>Habitude</span><span>une fois par an</span><b></b>" : ref != null ? line(key === monthKey(todayISO()) ? "Habitude au " + dayOf(todayISO()) : "Habitude", ref, (cause ? gapShown : gapUsual)(p.v, ref)) : "") + "</div>" : "") + "</div>" +
     (part ? '<div class="dbar" aria-hidden="true">' + (f > 0.5 ? '<i class="f" style="width:' + w(f) + '"></i>' : "") + (a - f > 0.5 ? '<i style="width:' + w(a - f) + '"></i>' : "") + (over ? '<em style="width:' + w(p.v - cap) + '"></em>' : "") + "<u></u></div>" : "") +
     (p.ops.length ? '<p class="fa">' + (mixed ? "<span>" + dot("f") + "Fixe <b>" + pcEur(p.f) + "</b></span><span>" + dot("") + "Ajustable <b>" + pcEur(shown(p.v) - shown(p.f)) + "</b></span>"
       : "<span>" + dot(p.f > 0.5 ? "f" : "") + "100 % " + (p.f > 0.5 ? "fixe" : "ajustable") + "</span>") + (part ? "<span><b>" + Math.round(p.v / s.expense * 100) + " %</b> du mois</span>" : "") + "</p>" : "") +

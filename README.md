@@ -50,12 +50,12 @@ Les quatre rubriques de la Synthèse du mois (voyage, gros achat, poste en hauss
 
 - **Une carte dit ce que la sous-catégorie a coûté, et ce qu'elle coûte d'habitude.** Avant, un voyage ou un gros achat sortait de sa catégorie, et deux chiffres différents parlaient du même poste.
 - **L'habitude d'une carte laisse de côté le mois le plus fort** des six d'avant : une grosse dépense passée ne cache plus une hausse. Le bilan et `vs habitude` ne changent pas.
-- **Rouge** : une hausse d'au moins 4 % des dépenses habituelles. **Vert** : des revenus nettement plus hauts, et les baisses, dans un bon mois seulement. **Neutre** : une charge qui tombe une fois par an, et les hausses d'un bon mois.
+- **Rouge** : une hausse d'au moins 4 % des dépenses habituelles. **Vert** : des revenus nettement plus hauts, et les baisses, dans un bon mois seulement, c'est-à-dire encore bon une fois ajouté ce qui reste à classer. **Neutre** : une charge qui tombe une fois par an, et les hausses d'un bon mois.
 - **Un loyer plus bas n'est pas un effort** : une baisse ne compte que sur les dépenses ajustables.
 - **Rien n'est annoncé en plus** : plus de `+ N`. Le but n'est pas d'afficher tout le mois.
-- **Le détail** ouvert d'une carte dit ses deux montants.
+- **Le détail** ouvert d'une carte dit ses deux montants et leur écart.
 - **L'accueil** montre les premières cartes, au même montant. Le signe est à côté du montant, plus jamais sur un logo.
-- **Un nom de catégorie écrit par la banque à la place du commerçant** n'est plus pris pour un nom : le libellé le donne, dans toute l'appli. Les opérations enregistrées et les règles ne changent pas.
+- **Un nom de catégorie écrit par la banque à la place du commerçant** n'est plus pris pour un nom : le libellé le donne, dans toute l'appli. Un seul mot, `Santé`, reste affiché : tu as pu le taper. Les opérations enregistrées et les règles ne changent pas.
 - **L'exemple des couleurs**, à la première connexion, montre le dernier mois qui a des cartes : l'exemple n'en a pas toujours le mois d'avant.
 - **Vérifié** : `check.mjs` aux quatre dates, chaque seuil des deux côtés, sur données fictives ; `check-indices.mjs`. Au navigateur, sans fenêtre : douze mois comparés à une simulation faite à part, mêmes montants à l'euro ; sept tailles, de 360 × 740 à 1440 × 900, sans rien qui dépasse ; sous 1180 px, où la page défilait déjà, 30 px de plus au pire ; clair et sombre, contrastes au-dessus de 4,5 ; clic, toucher, Échap et retour du focus
 - **Pas vérifié** : un vrai téléphone, Safari, Firefox, un lecteur d'écran.

@@ -122,7 +122,7 @@ Présentation : D32, et D33 pour le haut de l'écran. Aucune phrase, aucun comme
 - **Logos** : quatre au plus, deux par deux, l'enseigne nommée d'abord, puis le plus gros montant ; un seul est en grand ; sans logo, l'icône de la catégorie. L'icône prend aussi la place d'un achat nommé qui n'a pas de logo.
 - Le sens est dans la couleur et dans le signe, alerte ou coche ; une carte neutre n'en a pas. Reste dépassé : `0 €`, `dépassé de 190 €`, en alerte. Rien à épargner : `pour finir à l’équilibre`. Aucun revenu connu avant ce mois : `sur 2 000 € de revenus`.
 - Un nom trop long finit par `…`, jamais son montant ; il est entier dans le tiroir et pour le lecteur d'écran. Sous 300 px de large par carte, l'habitude passe sous le montant.
-- Le tiroir ouvert d'une carte dit ses deux montants.
+- Le tiroir ouvert d'une carte dit ses deux montants et leur écart, jamais `=`.
 - Rien d'inhabituel : une carte basse `Plafonds, 11 sur 11, tenus`, vers Postes ; sans plafond ou un mois incomplet, une ligne.
 
 **Dépassements** (`monthRadar(key).depassements`) : ici, seulement un premier mois ou un mois à venir ; à l'accueil, leur nombre (D148)
