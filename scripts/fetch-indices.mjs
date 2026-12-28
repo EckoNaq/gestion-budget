@@ -14,6 +14,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { adjustSplits, mergeMonths, findJump } from "./serie-indices.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "indices.js");
@@ -29,7 +30,7 @@ const INDICES = [
 const monthKey = d => d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
 
 async function fetchMonthly(ticker) {
-  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker) + "?interval=1mo&range=max";
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker) + "?interval=1mo&range=max&events=split";
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (gestion-budget indices)" } });
   if (!res.ok) throw new Error(ticker + " : HTTP " + res.status);
   const r = (await res.json()).chart?.result?.[0];
@@ -47,7 +48,9 @@ async function fetchMonthly(ticker) {
     const k = monthKey(new Date((t + 12 * 3600) * 1000)), v = (adj && adj[i]) ?? (close && close[i]);
     if (k < current && v != null && isFinite(v)) months[k] = Math.round(v * 10000) / 10000;
   });
-  return months;
+  const splits = Object.values(r.events?.splits || {}).sort((a, b) => a.date - b.date)
+    .map(e => ({ month: monthKey(new Date(e.date * 1000)), ratio: e.numerator / e.denominator }));
+  return adjustSplits(months, splits);
 }
 
 async function readPrevious() {
@@ -63,8 +66,9 @@ let ok = 0;
 for (const ix of INDICES) {
   const old = prev?.series?.[ix.id]?.months || {};
   try {
-    const months = await fetchMonthly(ix.ticker);
-    series[ix.id] = { name: ix.name, ticker: ix.ticker, etf: ix.etf, months: { ...old, ...months } };
+    const months = mergeMonths(old, await fetchMonthly(ix.ticker)), jump = findJump(months);
+    if (jump) throw new Error(ix.ticker + " : saut impossible, " + jump);
+    series[ix.id] = { name: ix.name, ticker: ix.ticker, etf: ix.etf, months };
     ok++;
     console.log(ix.ticker.padEnd(9), Object.keys(months).length, "mois, dernier", Object.keys(months).sort().pop());
   } catch (e) {

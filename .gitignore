@@ -7,6 +7,13 @@
 # le temps d'une vérification. Elles embarquent une copie de l'application.
 .pat-*.html
 
+# Les logos des enseignes et les relevés : jamais dans le dépôt.
+logos.js
+logos.json
+budget-*.json
+*.csv
+*.xls*
+
 # Encombrants du système et des éditeurs
 .DS_Store
 Thumbs.db
