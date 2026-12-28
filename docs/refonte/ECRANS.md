@@ -54,10 +54,10 @@ Retiré : les dix entrées de navigation en trop, le bouton Thème, le compteur 
 2. **Le dernier mois complet**, sous un filet : `Novembre 2026 › Clos`, qui mène à Budget › Mois sur ce mois. L'anneau du taux d'épargne avec le mot « épargne » et le trait d'objectif, celui de Budget › Mois. Dessous, une ligne `Épargne 2026` : le taux de l'année jusqu'à la fin de ce mois. Cette ligne est absente quand le mois est janvier. Pas de reste par jour. Dessous, `Plafonds dépassés`, le signe d'alerte, leur nombre et un chevron (D148) : autant que Budget › Postes en montre pour ce mois, où la ligne mène, avec un retour. `Plafond dépassé` au singulier. Absente à zéro, et sans plafond. Entre 1180 px de large et plus et 860 px de haut et moins, l'anneau passe alors de 226 à 190 px : 1280 × 800 ne défile pas.
 3. **Patrimoine**, à droite : le total du dernier mois entièrement saisi, le nom de ce mois (jamais une date à venir), son évolution sur douze mois, versements compris, `+14 200 € en 12 mois` (D149), la courbe. Le mois d'il y a un an incomplet : le mois complet d'avant, `en 13 mois` ; moins d'un an : `depuis mars`, le premier mois complet. Mène à Patrimoine › Synthèse. Provisoire (D98) : la date du relevé, le dernier segment en tirets, le point en anneau ; l'écart garde sa couleur (D120). À faire ne réclame le mois qu'à sa clôture : `0/5 comptes validés, pour décembre`, `Valider mes comptes`.
    La courbe se lit mois par mois, ou sur une période, avec la même étiquette que celle de la Synthèse (D136, D146, D149).
-4. **Les faits du mois** du bloc 2 (D148) : le fait principal de chaque rubrique de la Synthèse, dans son ordre, quatre au plus. `Voyage` `486 €` ; le commerçant d'un gros achat, `389 €` ; le poste en hausse, `153 € de plus` ; `Revenus` `450 € de plus`, ou le poste en baisse, `77 € de moins`. Une bande chacun, de la même taille, fond `mal` ou `bon` (D150) : 80 px de haut, 96 si `de plus` passe sous le montant, 44 au téléphone. Un à trois logos selon la largeur, l'icône à défaut ; la coche en bas à gauche de celui de la bonne nouvelle, loin du montant. Un clic ouvre le tiroir de la Synthèse ; le fermer rend l'accueil. Ni `Reste à dépenser`, ni `+ N`.
+4. **Les faits du mois** du bloc 2 (D148, D162) : les premières cartes de la Synthèse, dans son ordre, quatre au plus, sans `Reste à dépenser` ni les cartes neutres. Un nom, le montant du mois, `486 €`, et son signe, alerte ou coche. Une bande chacun, de la même taille, fond `mal` ou `bon` (D150) : 80 px de haut, 44 au téléphone. Un à trois logos selon la largeur, l'icône à défaut. Un clic ouvre le tiroir de la Synthèse ; le fermer rend l'accueil.
    - **À partir de 760 px** : sous la courbe, `En novembre`, puis une ligne sans cadre. Deux logos au plus entre 760 et 1179 px.
    - **Sous 760 px** : dans la carte du mois, sous l'épargne et les plafonds, une ligne chacun, montants alignés à droite. Le titre n'est lu que par le lecteur d'écran. Deux logos au plus sous 400 px.
-   - Un nom prend deux lignes au plus ; il est entier dans le tiroir et pour le lecteur d'écran : `Gros achat, Pixel Comptoir, 389 €`, `Revenus, bonne nouvelle, +450 €`.
+   - Un nom prend deux lignes au plus ; il est entier dans le tiroir et pour le lecteur d'écran : `Pixel Comptoir, alerte, 389 €, High-tech`, `Revenus, bonne nouvelle, 2 450 € au lieu de 2 000 €`.
    - Aucun fait, ou un premier mois : le bloc est absent, la courbe prend la place.
 
 **Au téléphone** (D153), de haut en bas, sans rien qui défile à 412 × 780 ni à 360 × 740 :
@@ -108,20 +108,21 @@ Présentation : D32, et D33 pour le haut de l'écran. Aucune phrase, aucun comme
   - Aucun mois passé, aucun revenu, ou plus rien à venir le dernier jour : le bilan ordinaire.
 - En cours de mois, jamais « atteint » ni « tenu ». Pas de trophée ici (D24).
 
-**Ce qui a changé** (`monthCauses(key)`, règles exactes en D127) : jusqu'à quatre cartes, une rangée à l'ordinateur, deux par rangée au téléphone. Une carte sans cause est absente.
+**Ce qui a changé** (`monthCauses(key)`, règles exactes en D162) : une carte par sous-catégorie loin de son habitude, six au plus, trois par rangée à l'ordinateur, deux au téléphone, toutes de la même taille.
 
-| Carte | Image | Montant | Dessous | Au clic |
+| Carte | Couleur | Montant | Dessous | Au clic |
 |---|---|---|---|---|
-| Voyage | Les logos de ses enseignes, sinon la valise | `486 €` | `3 opérations` | Ses opérations, la plus grosse d'abord |
-| Gros achat | Le logo, sinon l'icône de la catégorie | `389 €` | Le commerçant | Son opération |
-| Nom du poste en hausse | Les logos de ses enseignes ; sans logo, un carré par achat, pâle jusqu'à l'habitude ; plus de dix, des points ; plus de quarante ou sans nombre, l'icône | `175 € de plus` | `9 fois au lieu de 4` si ce nombre s'éloigne d'au moins 1,3 fois, `6 fois, rare d’habitude` s'il y en a eu moins d'un tous les deux mois, sinon `268 € au lieu de 96 €` | Le tiroir du poste |
-| Bonne nouvelle, mois clos | Les logos du poste ou de la plus grosse source de revenu, sinon l'icône | `450 € de plus`, `75 € de moins` | `Revenus`, le poste, ou `Carburant, aucun achat` | La soustraction, ou le tiroir du poste |
-| Reste à dépenser, mois en cours, en premier | `13 jours` | `381 €` | `pour épargner 480 €` | La soustraction |
+| Reste à dépenser, mois en cours, en premier | Neutre, ou rouge dépassé | `381 €` | `pour épargner 480 €` ; à gauche, `13 jours` | La soustraction |
+| Revenus nettement plus hauts, mois clos | Vert | `2 450 €` `au lieu de 2 000 €` | | La soustraction |
+| Une baisse, dans un bon mois | Vert | `20 €` `au lieu de 100 €` | `1 achat au lieu de 2`, `aucun achat` | Le tiroir du poste |
+| Une hausse | Rouge ; neutre dans un bon mois | `429 €` `au lieu de 96 €`, ou `rare d’habitude` si l'habitude s'arrondit à 0 | Le plus gros achat, `Pixel Comptoir 389 €`, sinon `8 achats` | Le tiroir du poste |
+| Un achat seul, enseigne connue | Comme une hausse | `389 €` | Le titre est l'enseigne, la sous-catégorie passe dessous | Le tiroir de la sous-catégorie |
+| Une charge annuelle | Neutre | `320 €` | `une fois par an` | Le tiroir du poste |
 
-- **Logos** : trois au plus, le plus gros montant d'abord, sans icône entre eux ; un seul est en grand. Dans une liste et en tête d'un voyage, le plus gros seulement.
-- `+ N`, en haut à droite, est un bouton à part : il ouvre la liste de toutes les causes de la rubrique, et chaque ligne ouvre la sienne.
-- Le sens est dans le signe (alerte ou coche), le mot et la couleur. Reste dépassé : `0 €`, `dépassé de 190 €`, en alerte. Rien à épargner : `pour finir à l’équilibre`. Aucun revenu connu avant ce mois : `sur 2 000 € de revenus`.
-- Le tiroir d'un poste ouvert d'une carte dit les deux montants de la carte, `Sans gros achat 270 € au lieu de 100 €`, quand elle laisse de côté un gros achat (d'avant aussi), une charge fixe ou un remboursement rangé dans une autre catégorie. Fermer la liste rend le focus à `+ N`.
+- **Logos** : quatre au plus, deux par deux, l'enseigne nommée d'abord, puis le plus gros montant ; un seul est en grand ; sans logo, l'icône de la catégorie. L'icône prend aussi la place d'un achat nommé qui n'a pas de logo.
+- Le sens est dans la couleur et dans le signe, alerte ou coche ; une carte neutre n'en a pas. Reste dépassé : `0 €`, `dépassé de 190 €`, en alerte. Rien à épargner : `pour finir à l’équilibre`. Aucun revenu connu avant ce mois : `sur 2 000 € de revenus`.
+- Un nom trop long finit par `…`, jamais son montant ; il est entier dans le tiroir et pour le lecteur d'écran. Sous 300 px de large par carte, l'habitude passe sous le montant.
+- Le tiroir ouvert d'une carte dit ses deux montants.
 - Rien d'inhabituel : une carte basse `Plafonds, 11 sur 11, tenus`, vers Postes ; sans plafond ou un mois incomplet, une ligne.
 
 **Dépassements** (`monthRadar(key).depassements`) : ici, seulement un premier mois ou un mois à venir ; à l'accueil, leur nombre (D148)
@@ -154,20 +155,17 @@ Présentation : D32, et D33 pour le haut de l'écran. Aucune phrase, aucun comme
 **Au téléphone** (D155), de haut en bas, sans défiler dans le cas courant :
 
 - L'anneau, et la soustraction à sa droite : `Revenus`, `Dépenses`, `À venir` si le mois court, `Épargne`.
-- Une bande de 58 px par rubrique : logos, nom, une ligne grise (`3 opérations`, `6 fois au lieu de 2`, `et 1 autre gros achat`, `Bonne nouvelle`), le montant, `de plus` ou `de moins`. Aucun fait : `Plafonds 7 sur 11 tenus`, ou `Choisir mes plafonds`.
+- Les cartes, deux par rangée, 64 px : un logo, le nom, le montant, le signe. L'habitude et ce qui l'explique sont dans le détail et dans le libellé lu. Aucune carte : `Plafonds 7 sur 11 tenus`, ou `Choisir mes plafonds`.
 - `Par semaine`, à la hauteur qui reste. Pas de `Cumul`.
 
 | Détail | Gros chiffre | Dessous | Action |
 |---|---|---|---|
-| Voyage | Ce qu'il a coûté | Ses opérations | `Voir les N opérations` |
-| Gros achat | Ce qu'il a coûté | Le logo, sa catégorie, sa part du mois | `Voir l’opération` |
-| Poste | L'écart à l'habitude s'il est un fait du mois, sinon au plafond | Deux barres, commerçants ou calendrier, `Par catégorie` | `Voir les N opérations` |
-| Bonne nouvelle | Le revenu de plus | Deux barres, d'où il vient | `Voir les revenus` |
+| Poste | L'écart à l'habitude s'il a une carte, sinon au plafond | Deux barres, le nombre d'achats s'il s'éloigne, commerçants ou calendrier, `Par catégorie` | `Voir les N opérations` |
+| Charge annuelle | Ce qu'elle a coûté | `une fois par an`, son opération | `Voir l’opération` |
+| Revenus | Le revenu de plus | Deux barres, d'où il vient | `Voir les revenus` |
 | Reste à dépenser | La marge du mois | D'où elle vient | `Voir les postes` |
 | Semaine | L'écart à une semaine habituelle, hors charges fixes | Deux barres, ses commerçants | `Voir les N opérations` |
 | Charges fixes | Leur somme | Leur part du mois, une ligne par charge | `N à vérifier`, `⋯` : `Modifier` |
-
-Les autres causes de la même rubrique suivent, sous `Aussi en novembre`.
 
 ### E2.2 Postes
 
@@ -628,7 +626,7 @@ Une page, trois panneaux (D76, D77). Un réglage s'enregistre dès qu'il change.
 |---|---|---|---|
 | Tiroir Enquête | Dérives du mois, de l'année, « À surveiller » de l'accueil | Écart, décomposition, opérations en cause | Aucun bouton de réglage |
 | Tiroir Semaine | Barre du graphique par semaine | Dépenses de la tranche, par commerçant (D123) | Une ligne d'une seule opération : le tiroir Opération remplace le contenu, avec `‹ Retour`. De plusieurs : Opérations, sur ce commerçant et cette semaine |
-| Tiroir d'une carte (D127) | Les cartes de la Synthèse du mois | Voyage, gros achat, revenus, reste à dépenser ; par `+ N`, toutes les causes d'une rubrique | Rien à saisir. La somme des lignes est le montant de la carte. Une cause qui n'existe plus rend la main au contenu d'avant |
+| Tiroir d'une carte (D162) | Revenus et reste à dépenser ; les autres cartes ouvrent le tiroir du poste | La soustraction, dont le résultat est celui de la carte | Rien à saisir. Une cause qui n'existe plus rend la main au contenu d'avant |
 | Tiroirs du Patrimoine | Les quatre encarts de la Synthèse, le rendement de la somme (Synthèse et Journal), les anciennes adresses | E5.1 | Rien à saisir ; un tiroir sans donnée ne s'ouvre pas |
 | Tiroir Opération | Liste des opérations, tiroirs Enquête et Semaine | Modification, ajout | `‹ Retour` vers le tiroir d'origine, s'il y en a un. Toute modification appelle `saveDB()` et `reindex()` |
 | Lien d'un remboursement (D115, D119) | Dans le tiroir Opération d'un remboursement ou d'un achat | `Rembourse` : `Choisir l'achat` ouvre la liste de Classer sur place, qui se replie sur l'achat choisi. Du côté de l'achat : la barre, `À ta charge`, chaque remboursement, et `Lier un remboursement` ou `Modifier les remboursements`, une liste à cocher | `Enregistrer` écrit le lien avec le reste et dit l'autre mois s'il change ; rien avant. `Délier` devient `Rétablir` ; enregistré, il offre `Annuler`. La liste suit la catégorie du tiroir. Fermer sans enregistrer demande, comme pour un autre champ. Dans le tiroir Semaine, l'achat et ses remboursements font une seule ligne, au montant net (D126). **Partagé** (D144) : `Rembourse` montre chaque achat et ce qu'il reçoit (`52,50 € sur 240 €` s'il n'est pas couvert), avec `Délier` ; ce qui dépasse, `À répartir, sur 52 €`, même pour un seul achat. Un achat tout remboursé éteint les autres cases de sa liste. Du côté de l'achat, chaque remboursement pour sa part, `sur 420 €`. Ajouter un achat à un partage se fait dans Remboursements à lier |
